@@ -1,11 +1,9 @@
-version: "3.9"
-
 services:
   # ── Python Inspection Microservices ────────────────────────────────────────
 
   dlp-engine:
     build:
-      context: .
+      context: ..
       dockerfile: deploy/Dockerfile.python
     command: python3 -m src.dlp_engine.service
     environment:
@@ -13,14 +11,15 @@ services:
     ports:
       - "5001:5001"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5001/health')"]
       interval: 5s
-      timeout: 3s
+      timeout: 5s
       retries: 5
+      start_period: 10s
 
   validation-agent:
     build:
-      context: .
+      context: ..
       dockerfile: deploy/Dockerfile.python
     command: python3 -m src.validation_agent.service
     environment:
@@ -28,14 +27,15 @@ services:
     ports:
       - "5002:5002"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5002/health"]
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5002/health')"]
       interval: 5s
-      timeout: 3s
+      timeout: 5s
       retries: 5
+      start_period: 10s
 
   agency-controller:
     build:
-      context: .
+      context: ..
       dockerfile: deploy/Dockerfile.python
     command: python3 -m src.agency_controller.service
     environment:
@@ -43,14 +43,15 @@ services:
     ports:
       - "5003:5003"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5003/health"]
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5003/health')"]
       interval: 5s
-      timeout: 3s
+      timeout: 5s
       retries: 5
+      start_period: 10s
 
   telemetry-crawler:
     build:
-      context: .
+      context: ..
       dockerfile: deploy/Dockerfile.python
     command: python3 -m src.telemetry_crawler.service
     environment:
@@ -58,16 +59,17 @@ services:
     ports:
       - "5004:5004"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5004/health"]
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5004/health')"]
       interval: 5s
-      timeout: 3s
+      timeout: 5s
       retries: 5
+      start_period: 10s
 
   # ── Go Proxy Gateway ───────────────────────────────────────────────────────
 
   proxy-gateway:
     build:
-      context: .
+      context: ..
       dockerfile: deploy/Dockerfile.gateway
     ports:
       - "8080:8080"
@@ -90,5 +92,6 @@ services:
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 5s
-      timeout: 3s
+      timeout: 5s
       retries: 5
+      start_period: 5s
