@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# Install Flask
+RUN pip install --no-cache-dir flask
+
+# Copy the whole monorepo so src.* imports work
+COPY . .
+
+EXPOSE 5001 5002 5003 5004

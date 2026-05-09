@@ -1,0 +1,48 @@
+version: "1.0"
+description: "Egress routing definitions for approved LLMs and internal services"
+
+approved_endpoints:
+  - name: "OpenAI ChatGPT"
+    asset_id: "ChatGPT"
+    category: "Public AI"
+    base_url: "https://api.openai.com"
+    allowed_paths:
+      - "/v1/chat/completions"
+      - "/v1/completions"
+      - "/v1/embeddings"
+    timeout_ms: 30000
+
+  - name: "Anthropic Claude"
+    asset_id: "Claude"
+    category: "Public AI"
+    base_url: "https://api.anthropic.com"
+    allowed_paths:
+      - "/v1/messages"
+    timeout_ms: 30000
+
+  - name: "Google Gemini"
+    asset_id: "Gemini"
+    category: "Public AI"
+    base_url: "https://generativelanguage.googleapis.com"
+    allowed_paths:
+      - "/v1beta/models"
+    timeout_ms: 30000
+
+blocked_domains:
+  - "chat.openai.com"  # Shadow AI: direct browser usage
+  - "claude.ai"        # Shadow AI: direct browser usage
+
+proxy_settings:
+  inspection_timeout_ms: 200
+  block_on_timeout: true
+  mode: "active"  # Options: tap, active
+
+internal_services:
+  dlp_engine:
+    url: "http://localhost:5001"
+  validation_agent:
+    url: "http://localhost:5002"
+  agency_controller:
+    url: "http://localhost:5003"
+  telemetry_crawler:
+    url: "http://localhost:5004"

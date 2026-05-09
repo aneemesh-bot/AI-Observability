@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package telemetry;
+
+option go_package = "github.com/ai-observability/api/proto/telemetry";
+
+message EventMetadata {
+  string event_id = 1;
+  string timestamp = 2;
+  string user_identity = 3;
+  string ai_deployment_category = 4;
+}
+
+message RoutingTelemetry {
+  string ai_asset = 1;
+  string endpoint_url = 2;
+}
+
+message DataDiscoveryHooks {
+  string data_category_detected = 1;
+  repeated string sensitive_entities = 2;
+}
+
+message InspectionEngineResults {
+  repeated string owasp_vulnerabilities = 1;
+  string risk_severity = 2;
+  string action_taken = 3;
+  bool dlp_redaction_applied = 4;
+}
+
+message TelemetryEvent {
+  EventMetadata event_metadata = 1;
+  RoutingTelemetry routing_telemetry = 2;
+  DataDiscoveryHooks data_discovery_hooks = 3;
+  InspectionEngineResults inspection_engine_results = 4;
+}
+
+message TelemetryResponse {
+  bool accepted = 1;
+}
+
+service TelemetryService {
+  rpc LogEvent(TelemetryEvent) returns (TelemetryResponse);
+}

@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package inspection;
+
+option go_package = "github.com/ai-observability/api/proto/inspection";
+
+// ---- DLP Engine ----
+
+message DLPRequest {
+  string text = 1;
+}
+
+message DLPResponse {
+  string sanitized_text = 1;
+  repeated string detected_entities = 2;
+  bool redaction_applied = 3;
+}
+
+service DLPService {
+  rpc Redact(DLPRequest) returns (DLPResponse);
+}
+
+// ---- Validation Agent ----
+
+message ValidationRequest {
+  string prompt = 1;
+}
+
+message ValidationResponse {
+  bool is_safe = 1;
+  float risk_score = 2;
+  repeated string tags = 3;
+}
+
+service ValidationService {
+  rpc Validate(ValidationRequest) returns (ValidationResponse);
+}
+
+// ---- Agency Controller ----
+
+message AgencyRequest {
+  string user_identity = 1;
+  repeated ContextChunk context = 2;
+  string requested_action = 3;
+}
+
+message ContextChunk {
+  string text = 1;
+  string required_role = 2;
+}
+
+message AgencyResponse {
+  repeated ContextChunk permitted_context = 1;
+  bool action_authorized = 2;
+}
+
+service AgencyService {
+  rpc Evaluate(AgencyRequest) returns (AgencyResponse);
+}

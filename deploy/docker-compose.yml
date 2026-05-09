@@ -1,0 +1,94 @@
+version: "3.9"
+
+services:
+  # ── Python Inspection Microservices ────────────────────────────────────────
+
+  dlp-engine:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.python
+    command: python3 -m src.dlp_engine.service
+    environment:
+      DLP_PORT: "5001"
+    ports:
+      - "5001:5001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  validation-agent:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.python
+    command: python3 -m src.validation_agent.service
+    environment:
+      VALIDATION_PORT: "5002"
+    ports:
+      - "5002:5002"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5002/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  agency-controller:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.python
+    command: python3 -m src.agency_controller.service
+    environment:
+      AGENCY_PORT: "5003"
+    ports:
+      - "5003:5003"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5003/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  telemetry-crawler:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.python
+    command: python3 -m src.telemetry_crawler.service
+    environment:
+      TELEMETRY_PORT: "5004"
+    ports:
+      - "5004:5004"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5004/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── Go Proxy Gateway ───────────────────────────────────────────────────────
+
+  proxy-gateway:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.gateway
+    ports:
+      - "8080:8080"
+    environment:
+      GATEWAY_PORT: "8080"
+      ROUTING_CONFIG: "/app/configs/routing_rules.yaml"
+      DLP_ENGINE_URL: "http://dlp-engine:5001"
+      VALIDATION_AGENT_URL: "http://validation-agent:5002"
+      AGENCY_CONTROLLER_URL: "http://agency-controller:5003"
+      TELEMETRY_CRAWLER_URL: "http://telemetry-crawler:5004"
+    depends_on:
+      dlp-engine:
+        condition: service_healthy
+      validation-agent:
+        condition: service_healthy
+      agency-controller:
+        condition: service_healthy
+      telemetry-crawler:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5

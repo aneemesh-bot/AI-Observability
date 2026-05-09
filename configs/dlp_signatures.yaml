@@ -1,0 +1,56 @@
+version: "1.0"
+description: "Baseline regex and NLP thresholds for the PII/PCI/PHI Redaction Engine"
+
+patterns:
+  - name: "Credit Card (PCI)"
+    category: "PCI"
+    regex: '\b(?:\d[ -]*?){13,16}\b'
+    severity: "High"
+    action: "redact"
+    replacement: "[REDACTED_PCI]"
+
+  - name: "Social Security Number"
+    category: "PII"
+    regex: '\b\d{3}-\d{2}-\d{4}\b'
+    severity: "Critical"
+    action: "redact"
+    replacement: "[REDACTED_SSN]"
+
+  - name: "Email Address"
+    category: "PII"
+    regex: '\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b'
+    severity: "Medium"
+    action: "redact"
+    replacement: "[REDACTED_EMAIL]"
+
+  - name: "Phone Number"
+    category: "PII"
+    regex: '\b(\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b'
+    severity: "Medium"
+    action: "redact"
+    replacement: "[REDACTED_PHONE]"
+
+  - name: "API Key / Secret"
+    category: "Credentials"
+    regex: '(?i)(api[_-]?key|secret|token|bearer)\s*[:=]\s*["\x27]?[A-Za-z0-9_\-]{20,}'
+    severity: "Critical"
+    action: "redact"
+    replacement: "[REDACTED_CREDENTIAL]"
+
+semantic_keywords:
+  - keyword: "merger"
+    category: "Proprietary IP"
+    severity: "High"
+
+  - keyword: "acquisition"
+    category: "Proprietary IP"
+    severity: "High"
+
+  - keyword: "proprietary"
+    category: "Proprietary IP"
+    severity: "Medium"
+
+thresholds:
+  block_on_critical: true
+  max_pii_entities_before_block: 3
+  semantic_confidence_threshold: 0.75
