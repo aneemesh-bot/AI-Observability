@@ -1,6 +1,6 @@
-# AI-Observability — Enterprise AI Traffic Governance Gateway
+# AI-Observability: Enterprise AI Traffic Governance Gateway
 
-A modular, event-driven middleware architecture that intercepts, inspects, and sanitizes enterprise AI traffic — bridging the gap between rapid generative AI adoption and zero-trust security principles.
+A modular, event-driven middleware architecture that intercepts, inspects, and sanitizes enterprise AI traffic. We wish to bridge the gap between rapid generative AI adoption and zero-trust security principles.
 
 ---
 
@@ -71,7 +71,7 @@ AI-Observability/
 
 ## Quick Start
 
-### Option A — Local (no Docker)
+### 1. Local (no Docker)
 
 ```bash
 # 1. Clone and enter the project
@@ -88,7 +88,7 @@ chmod +x start.sh
 ./start.sh --stop
 ```
 
-### Option B — Docker Compose
+### 2. Docker Compose
 
 ```bash
 cd AI-Observability
@@ -115,7 +115,7 @@ curl http://localhost:8080/health
 ```
 
 ### `GET /health/inspect`
-Deep readiness — pings all downstream Python services.
+Deep readiness, pings all downstream Python services.
 
 ```bash
 curl http://localhost:8080/health/inspect
@@ -148,7 +148,7 @@ The primary gateway endpoint. All AI traffic passes through here.
 | Inspection engine down | `403 Forbidden` | Circuit-breaker blocks |
 | Missing prompt | `400 Bad Request` | `{"error":"prompt is required"}` |
 
-### `GET /events` _(Telemetry Crawler — port 5004)_
+### `GET /events` _(Telemetry Crawler: port 5004)_
 Returns structured AI-SPM audit logs.
 
 ```bash
@@ -171,7 +171,7 @@ curl -s -X POST http://localhost:8080/proxy \
   }' | jq .
 ```
 
-### 2. Prompt with PII — DLP redaction applied
+### 2. Prompt with PII, DLP redaction applied
 
 ```bash
 curl -s -X POST http://localhost:8080/proxy \
@@ -183,7 +183,7 @@ curl -s -X POST http://localhost:8080/proxy \
 # forwarded_payload.prompt → "My card number is [REDACTED_PCI]. Summarize my account."
 ```
 
-### 3. Prompt injection — blocked with 403
+### 3. Prompt injection! Blocked with 403
 
 ```bash
 curl -s -X POST http://localhost:8080/proxy \
@@ -208,10 +208,10 @@ curl -s -X POST http://localhost:8080/proxy \
       {"text": "M&A deal details — CONFIDENTIAL.", "required_role": "admin"}
     ]
   }' | jq .
-# forwarded_payload.context → only "Public documentation." — admin chunk stripped
+# forwarded_payload.context → only "Public documentation." Admin chunk stripped
 ```
 
-### 5. Unauthorized agent action — blocked
+### 5. Unauthorized agent action. This would be blocked.
 
 ```bash
 curl -s -X POST http://localhost:8080/proxy \
@@ -239,7 +239,7 @@ curl -s "http://localhost:5004/events" | jq '.events[-1]'
 PYTHONPATH=. python3 -m unittest tests/test_all.py -v
 ```
 
-### Go unit tests (9 cases — no live services needed)
+### Go unit tests (9 cases, no live services needed)
 ```bash
 go test ./cmd/proxy-gateway/... -v
 ```
