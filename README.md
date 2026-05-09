@@ -255,6 +255,8 @@ go test ./cmd/proxy-gateway/... -v
 
 ---
 
+---
+
 ## Configuration
 
 ### `configs/routing_rules.yaml`
@@ -302,3 +304,9 @@ Every intercepted request is serialized into the canonical AI-SPM log schema:
   }
 }
 ```
+
+---
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
