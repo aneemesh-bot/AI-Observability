@@ -4,59 +4,6 @@ A modular, event-driven middleware architecture that intercepts, inspects, and s
 
 ---
 
-## Architecture
-
-```
-[ Enterprise Clients (Browsers, API Clients, Embedded Copilots) ]
-                            | (HTTPS / REST)
-                            v
-+-------------------------------------------------------------------------+
-|                Go Proxy Gateway  :8080  (cmd/proxy-gateway)             |
-|                                                                         |
-|  POST /proxy  ──► [DLP Redaction] ──► [Adversarial Validation]         |
-|                ──► [Agency Controller]  ──► 200 OK (sanitized payload) |
-|                                      or ──► 403 Forbidden (blocked)    |
-|                              (async)                                    |
-|                ──────────────────────► [Telemetry Crawler / AI-SPM]    |
-+-------------------------------------------------------------------------+
-     |              |              |              |
- :5001 DLP    :5002 Validation  :5003 Agency  :5004 Telemetry
- (Python)      (Python)         (Python)      (Python)
-```
-
-## Repository Layout
-
-```
-AI-Observability/
-├── cmd/proxy-gateway/          # Go entrypoint + packages
-│   ├── main.go                 # HTTP server, flag parsing, routing
-│   ├── config/config.go        # YAML config loader
-│   ├── handler/handler.go      # Core 6-step inspection pipeline
-│   ├── handler/handler_test.go # 9 Go unit tests (httptest mock servers)
-│   └── inspector/inspector.go  # HTTP clients for Python services
-├── src/
-│   ├── dlp_engine/             # PII/PCI regex + semantic redaction
-│   ├── validation_agent/       # Prompt injection & jailbreak detection
-│   ├── agency_controller/      # RBAC identity resolution & RAG minimization
-│   └── telemetry_crawler/      # AI-SPM structured event logging
-├── api/proto/
-│   ├── inspection.proto        # gRPC schema: DLP, Validation, Agency
-│   └── telemetry.proto         # gRPC schema: Telemetry event log
-├── configs/
-│   ├── routing_rules.yaml      # Approved LLM endpoints & service URLs
-│   └── dlp_signatures.yaml     # Regex patterns & NLP thresholds
-├── deploy/
-│   ├── docker-compose.yml      # Full stack local orchestration
-│   ├── Dockerfile.go           # Two-stage Go build
-│   └── Dockerfile.python       # Python services image
-├── tests/test_all.py           # Python unit tests (5 cases)
-├── start.sh                    # Local run without Docker
-├── go.mod
-└── requirements.txt
-```
-
----
-
 ## Prerequisites
 
 | Tool | Minimum Version |
